@@ -1,695 +1,40 @@
-<!doctype html>
-<html lang="zh-Hans">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>IG Profile 2.0 — Concept Demo</title>
-  <meta name="theme-color" content="#0b0b10" />
-  <style>
-    :root{
-      --bg: #0b0b10;
-      --card: rgba(255,255,255,.08);
-      --card2: rgba(255,255,255,.10);
-      --text: rgba(255,255,255,.92);
-      --muted: rgba(255,255,255,.65);
-      --line: rgba(255,255,255,.10);
-      --shadow: 0 18px 60px rgba(0,0,0,.45);
-      --radius: 22px;
-
-      /* theme accents */
-      --a1: #ffb7d8; /* cream pink */
-      --a2: #ffd9b7;
-      --a3: #b7f0ff;
-
-      /* cover */
-      --cover-h: 220px;
-      --avatar: 92px;
-
-      /* live gradient default */
-      --g1: #ffb7d8;
-      --g2: #ffd9b7;
-      --g3: #b7f0ff;
-
-      --blur: 18px;
-      --grain: .08;
-    }
-
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{
-      margin:0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
-      overflow-x:hidden;
-    }
-
-    /* ======= Live Background Layer ======= */
-    .bg {
-      position: fixed;
-      inset: -30vh -20vw;
-      z-index: -3;
-      background: radial-gradient(60% 60% at 30% 20%, rgba(255,255,255,.10), transparent 60%),
-                  radial-gradient(70% 70% at 70% 80%, rgba(255,255,255,.08), transparent 65%);
-      filter: blur(var(--blur));
-      opacity: 1;
-      transform: translateZ(0);
-    }
-
-    .bg.live::before{
-      content:"";
-      position:absolute;
-      inset:0;
-      background: linear-gradient(120deg, var(--g1), var(--g2), var(--g3), var(--g1));
-      background-size: 240% 240%;
-      animation: flow 12s ease-in-out infinite;
-      opacity:.90;
-      transform: translateZ(0);
-    }
-
-    @keyframes flow{
-      0%{background-position: 0% 20%}
-      50%{background-position: 100% 80%}
-      100%{background-position: 0% 20%}
-    }
-
-    /* photo background */
-    .bg.photo::before{
-      content:"";
-      position:absolute;
-      inset:0;
-      background:
-        radial-gradient(60% 60% at 30% 20%, rgba(0,0,0,.05), rgba(0,0,0,.60)),
-        var(--bgPhoto, none);
-      background-size: cover;
-      background-position: center;
-      opacity: 1;
-      transform: translateZ(0);
-    }
-
-    /* subtle grain */
-    .grain{
-      position:fixed;
-      inset:0;
-      z-index:-2;
-      pointer-events:none;
-      opacity: var(--grain);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
-      mix-blend-mode: overlay;
-    }
-
-    /* ======= Layout ======= */
-    .wrap{
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 18px 14px 48px;
-    }
-
-    .topbar{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      padding: 10px 6px 14px;
-    }
-    .brand{
-      display:flex;align-items:center;gap:10px;min-width:0;
-    }
-    .logo{
-      width:34px;height:34px;border-radius:12px;
-      background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.06));
-      border: 1px solid rgba(255,255,255,.14);
-      display:grid;place-items:center;
-      box-shadow: 0 10px 30px rgba(0,0,0,.25);
-      flex:0 0 auto;
-    }
-    .brand h1{
-      font-size: 14.5px;
-      margin:0;
-      letter-spacing:.2px;
-      white-space:nowrap;
-      overflow:hidden;
-      text-overflow:ellipsis;
-    }
-    .pill{
-      display:inline-flex;align-items:center;gap:8px;
-      padding: 8px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,.14);
-      background: rgba(255,255,255,.06);
-      color: var(--text);
-      font-size: 12.5px;
-      cursor:pointer;
-      user-select:none;
-      transition: transform .15s ease, background .15s ease;
-    }
-    .pill:active{transform: scale(.98)}
-    .pill .dot{
-      width:8px;height:8px;border-radius:50%;
-      background: linear-gradient(135deg, var(--a1), var(--a3));
-      box-shadow: 0 0 0 4px rgba(255,255,255,.06);
-    }
-
-    /* ======= Profile Card ======= */
-    .grid{
-      display:grid;
-      grid-template-columns: 1.15fr .85fr;
-      gap: 16px;
-      align-items:start;
-    }
-    @media (max-width: 920px){
-      .grid{grid-template-columns: 1fr}
-    }
-
-    .card{
-      border-radius: var(--radius);
-      background: rgba(255,255,255,.06);
-      border: 1px solid rgba(255,255,255,.12);
-      box-shadow: var(--shadow);
-      overflow:hidden;
-      backdrop-filter: blur(10px);
-    }
-
-    /* cover */
-    .cover{
-      height: var(--cover-h);
-      position:relative;
-      background:
-        radial-gradient(90% 120% at 20% 10%, rgba(255,255,255,.18), transparent 55%),
-        linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
-    }
-    .cover.hasImg{
-      background:
-        linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.45)),
-        var(--coverImg);
-      background-size: cover;
-      background-position:center;
-    }
-    .cover::after{
-      content:"";
-      position:absolute;inset:auto 0 0 0;height:70px;
-      background: linear-gradient(180deg, transparent, rgba(0,0,0,.38));
-      pointer-events:none;
-    }
-
-    .coverBadge{
-      position:absolute;
-      top: 12px;
-      left: 12px;
-      display:flex;
-      gap:8px;
-      align-items:center;
-    }
-    .badge{
-      display:inline-flex;align-items:center;gap:8px;
-      padding: 8px 10px;
-      border-radius: 999px;
-      background: rgba(0,0,0,.30);
-      border: 1px solid rgba(255,255,255,.16);
-      font-size: 12px;
-      color: rgba(255,255,255,.92);
-      backdrop-filter: blur(10px);
-    }
-    .badge svg{opacity:.95}
-
-    .actionsTop{
-      position:absolute;
-      top: 12px;
-      right: 12px;
-      display:flex;
-      gap:8px;
-    }
-    .iconbtn{
-      width: 38px;height:38px;
-      display:grid;place-items:center;
-      border-radius: 12px;
-      background: rgba(0,0,0,.30);
-      border: 1px solid rgba(255,255,255,.16);
-      cursor:pointer;
-      transition: transform .15s ease, background .15s ease;
-      backdrop-filter: blur(10px);
-    }
-    .iconbtn:active{transform: scale(.98)}
-    .iconbtn svg{opacity:.95}
-
-    /* header body */
-    .profileBody{
-      padding: 0 16px 16px;
-      position:relative;
-    }
-    .avatarRow{
-      display:flex;
-      gap: 14px;
-      align-items:flex-end;
-      margin-top: calc(var(--avatar) * -0.52);
-    }
-    .avatar{
-      width: var(--avatar);
-      height: var(--avatar);
-      border-radius: 26px;
-      background:
-        radial-gradient(100% 100% at 30% 20%, rgba(255,255,255,.20), rgba(255,255,255,.04)),
-        linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
-      border: 2px solid rgba(255,255,255,.22);
-      box-shadow: 0 18px 50px rgba(0,0,0,.45);
-      overflow:hidden;
-      flex:0 0 auto;
-      position:relative;
-    }
-    .avatar img{width:100%;height:100%;object-fit:cover;display:block}
-    .avatar .ring{
-      position:absolute;inset: -3px;
-      border-radius: 28px;
-      border: 1px solid rgba(255,255,255,.18);
-      pointer-events:none;
-    }
-
-    .nameArea{min-width:0}
-    .nameLine{
-      display:flex;align-items:center;gap:10px;flex-wrap:wrap;
-    }
-    .username{
-      font-size: 18px;
-      font-weight: 760;
-      margin:0;
-      letter-spacing:.2px;
-    }
-    .verified{
-      display:inline-flex;align-items:center;gap:6px;
-      font-size: 12px;
-      color: rgba(255,255,255,.88);
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.08);
-      border: 1px solid rgba(255,255,255,.12);
-    }
-
-    .bio{
-      margin-top: 10px;
-      color: rgba(255,255,255,.82);
-      line-height: 1.45;
-      font-size: 13.5px;
-    }
-
-    .stats{
-      display:flex;
-      gap: 12px;
-      margin-top: 12px;
-      flex-wrap:wrap;
-    }
-    .stat{
-      flex: 0 0 auto;
-      padding: 8px 10px;
-      border-radius: 14px;
-      background: rgba(255,255,255,.06);
-      border: 1px solid rgba(255,255,255,.10);
-      font-size: 12.5px;
-      color: rgba(255,255,255,.86);
-    }
-    .stat b{font-weight: 800}
-
-    .ctaRow{
-      display:flex;
-      gap: 10px;
-      margin-top: 14px;
-      flex-wrap:wrap;
-    }
-    .btn{
-      appearance:none;border:none;
-      padding: 10px 12px;
-      border-radius: 16px;
-      cursor:pointer;
-      font-size: 13px;
-      font-weight: 650;
-      color: rgba(0,0,0,.85);
-      background: linear-gradient(135deg, var(--a1), var(--a3));
-      box-shadow: 0 10px 30px rgba(0,0,0,.25);
-      transition: transform .15s ease;
-    }
-    .btn:active{transform: scale(.98)}
-    .btn.secondary{
-      color: rgba(255,255,255,.92);
-      background: rgba(255,255,255,.08);
-      border: 1px solid rgba(255,255,255,.12);
-      box-shadow:none;
-    }
-
-    /* tabs */
-    .tabs{
-      display:flex;gap:8px;align-items:center;
-      padding: 12px 14px;
-      border-top: 1px solid rgba(255,255,255,.10);
-      background: rgba(0,0,0,.14);
-      backdrop-filter: blur(10px);
-    }
-    .tab{
-      padding: 9px 12px;
-      border-radius: 14px;
-      font-size: 12.5px;
-      color: rgba(255,255,255,.78);
-      border: 1px solid transparent;
-      background: transparent;
-      cursor:pointer;
-    }
-    .tab.active{
-      color: rgba(255,255,255,.92);
-      background: rgba(255,255,255,.08);
-      border-color: rgba(255,255,255,.12);
-    }
-
-    /* gallery */
-    .gallery{
-      padding: 14px;
-      display:grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-    .tile{
-      aspect-ratio: 1/1;
-      border-radius: 18px;
-      background:
-        radial-gradient(120% 120% at 30% 20%, rgba(255,255,255,.16), rgba(255,255,255,.05)),
-        linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.02));
-      border: 1px solid rgba(255,255,255,.10);
-      overflow:hidden;
-      position:relative;
-    }
-    .tile::after{
-      content:"";
-      position:absolute;inset:0;
-      background: radial-gradient(80% 80% at 20% 15%, rgba(255,255,255,.18), transparent 60%);
-      opacity:.7;
-      pointer-events:none;
-    }
-
-    /* ======= Control Panel ======= */
-    .panel{
-      padding: 14px;
-      position: sticky;
-      top: 12px;
-    }
-    @media (max-width: 920px){
-      .panel{position:relative; top:auto}
-    }
-
-    .panel h2{
-      margin:0 0 10px 0;
-      font-size: 14px;
-      letter-spacing:.2px;
-    }
-    .panel .hint{
-      font-size: 12.5px;
-      color: rgba(255,255,255,.70);
-      margin-bottom: 12px;
-      line-height:1.35;
-    }
-    .section{
-      border-radius: 18px;
-      border: 1px solid rgba(255,255,255,.10);
-      background: rgba(255,255,255,.05);
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .row{
-      display:flex;align-items:center;justify-content:space-between;gap:10px;
-      margin: 10px 0;
-    }
-    .row label{
-      font-size: 12.5px;
-      color: rgba(255,255,255,.82);
-    }
-    .small{
-      font-size: 12px;
-      color: rgba(255,255,255,.65);
-    }
-
-    .seg{
-      display:flex;gap:8px;flex-wrap:wrap;
-    }
-    .chip{
-      padding: 8px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.06);
-      border: 1px solid rgba(255,255,255,.12);
-      color: rgba(255,255,255,.84);
-      font-size: 12px;
-      cursor:pointer;
-      user-select:none;
-      transition: transform .15s ease;
-    }
-    .chip:active{transform: scale(.98)}
-    .chip.active{
-      background: rgba(255,255,255,.10);
-      border-color: rgba(255,255,255,.18);
-      box-shadow: 0 10px 30px rgba(0,0,0,.25);
-    }
-
-    .file{
-      width:100%;
-      padding: 10px 12px;
-      border-radius: 14px;
-      border: 1px dashed rgba(255,255,255,.22);
-      background: rgba(0,0,0,.10);
-      color: rgba(255,255,255,.85);
-      font-size: 12.5px;
-    }
-    input[type="range"]{width:100%}
-
-    .kbd{
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,.14);
-      background: rgba(255,255,255,.06);
-      color: rgba(255,255,255,.82);
-    }
-
-    /* ======= Screenshot Mode ======= */
-    body.sshot .panel,
-    body.sshot .topbar .pill{
-      display:none !important;
-    }
-    body.sshot .wrap{max-width: 820px}
-    body.sshot .card{box-shadow: 0 10px 36px rgba(0,0,0,.35)}
-    body.sshot .coverBadge .badge{background: rgba(0,0,0,.35)}
-    body.sshot .grid{grid-template-columns: 1fr}
-
-    /* subtle scroll parallax */
-    .parallax{
-      transform: translateY(var(--parY, 0px));
-      transition: transform .05s linear;
-    }
-  </style>
-</head>
-
-<body>
-  <div id="bg" class="bg live"></div>
-  <div class="grain"></div>
-
-  <div class="wrap">
-    <div class="topbar">
-      <div class="brand">
-        <div class="logo" aria-hidden="true">
-          <!-- spark icon -->
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2l1.6 6.2L20 10l-6.4 1.8L12 18l-1.6-6.2L4 10l6.4-1.8L12 2z" stroke="rgba(255,255,255,.9)" stroke-width="1.5" />
-          </svg>
-        </div>
-        <h1>IG Profile 2.0 — Concept Demo</h1>
-      </div>
-
-      <div class="pill" id="toggleShot" title="一键截图模式 (隐藏面板)">
-        <span class="dot"></span>
-        Screenshot Mode
-      </div>
-    </div>
-
-    <div class="grid">
-      <!-- Main Profile -->
-      <div class="card parallax" id="mainCard">
-        <div class="cover" id="cover">
-          <div class="coverBadge">
-            <div class="badge" title="Concept Feature">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z" stroke="rgba(255,255,255,.92)" stroke-width="1.5"/>
-              </svg>
-              Cover + Live Theme
-            </div>
-            <div class="badge" title="Premium Concept">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                <path d="M7 10l5-6 5 6" stroke="rgba(255,255,255,.92)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M5 10h14l-2 10H7L5 10z" stroke="rgba(255,255,255,.92)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-              Premium Theme
-            </div>
-          </div>
-
-          <div class="actionsTop">
-            <button class="iconbtn" id="btnLike" aria-label="Like">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <path d="M12 21s-7-4.6-9.3-8.6C.8 9.1 2.6 6.3 5.5 5.7c1.7-.4 3.4.2 4.5 1.4 1.1-1.2 2.8-1.8 4.5-1.4 2.9.6 4.7 3.4 2.8 6.7C19 16.4 12 21 12 21z" stroke="rgba(255,255,255,.92)" stroke-width="1.6" />
-              </svg>
-            </button>
-            <button class="iconbtn" id="btnShare" aria-label="Share">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <path d="M12 3v12" stroke="rgba(255,255,255,.92)" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M7 8l5-5 5 5" stroke="rgba(255,255,255,.92)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M5 21h14" stroke="rgba(255,255,255,.92)" stroke-width="1.6" stroke-linecap="round"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="profileBody">
-          <div class="avatarRow">
-            <div class="avatar" id="avatar">
-              <img id="avatarImg" alt="avatar" style="display:none;">
-              <div class="ring"></div>
-            </div>
-
-            <div class="nameArea">
-              <div class="nameLine">
-                <h2 class="username" id="username">yeohzf</h2>
-                <span class="verified" id="tag">
-                  <span>Theme</span>
-                  <span class="kbd" id="themeName">Cream</span>
-                </span>
-              </div>
-
-              <div class="bio" id="bio">
-                这是一个概念主页：如果 Instagram 个人主页支持 <b>Cover Banner</b>、<b>Live Theme 动态背景</b>、以及主题模板，会是什么感觉？
-              </div>
-
-              <div class="stats">
-                <div class="stat"><b id="posts">128</b> posts</div>
-                <div class="stat"><b id="followers">7,502</b> followers</div>
-                <div class="stat"><b id="following">362</b> following</div>
-              </div>
-
-              <div class="ctaRow">
-                <button class="btn" id="btnFollow">Follow</button>
-                <button class="btn secondary" id="btnMessage">Message</button>
-                <button class="btn secondary" id="btnTheme">Themes</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="tabs">
-          <button class="tab active" data-tab="posts">Posts</button>
-          <button class="tab" data-tab="reels">Reels</button>
-          <button class="tab" data-tab="tagged">Tagged</button>
-        </div>
-
-        <div class="gallery" id="gallery">
-          <div class="tile"></div><div class="tile"></div><div class="tile"></div>
-          <div class="tile"></div><div class="tile"></div><div class="tile"></div>
-          <div class="tile"></div><div class="tile"></div><div class="tile"></div>
-        </div>
-      </div>
-
-      <!-- Control Panel -->
-      <div class="card panel" id="panel">
-        <h2>控制面板（概念功能）</h2>
-        <div class="hint">
-          ✅ GitHub Pages 直接可用。<br/>
-          小提示：按 <span class="kbd">S</span> 也能切换 Screenshot Mode。
-        </div>
-
-        <div class="section">
-          <div class="row">
-            <label>背景模式</label>
-            <span class="small" id="bgModeText">Live Theme</span>
-          </div>
-          <div class="seg" id="bgMode">
-            <div class="chip active" data-mode="live">Live Theme</div>
-            <div class="chip" data-mode="photo">Photo BG</div>
-            <div class="chip" data-mode="solid">Solid</div>
-          </div>
-
-          <div class="row" style="margin-top:12px">
-            <label>主题</label>
-            <span class="small">一键切换氛围</span>
-          </div>
-          <div class="seg" id="themes">
-            <div class="chip active" data-theme="cream">Cream</div>
-            <div class="chip" data-theme="dark">Dark</div>
-            <div class="chip" data-theme="neo">Neo</div>
-            <div class="chip" data-theme="minimal">Minimal</div>
-          </div>
-
-          <div class="row" style="margin-top:12px">
-            <label>背景强度（模糊）</label>
-            <span class="small" id="blurText">18</span>
-          </div>
-          <input id="blur" type="range" min="6" max="28" step="1" value="18" />
-
-          <div class="row" style="margin-top:12px">
-            <label>动态速度</label>
-            <span class="small" id="speedText">12s</span>
-          </div>
-          <input id="speed" type="range" min="6" max="22" step="1" value="12" />
-        </div>
-
-        <div class="section">
-          <div class="row">
-            <label>上传 Cover（Banner）</label>
-            <span class="small">推荐横图</span>
-          </div>
-          <input class="file" id="coverFile" type="file" accept="image/*" />
-
-          <div class="row">
-            <label>上传头像（Avatar）</label>
-            <span class="small">正方图更好</span>
-          </div>
-          <input class="file" id="avatarFile" type="file" accept="image/*" />
-
-          <div class="row">
-            <label>上传背景照片（Photo BG）</label>
-            <span class="small">只在 Photo BG 模式生效</span>
-          </div>
-          <input class="file" id="bgFile" type="file" accept="image/*" />
-        </div>
-
-        <div class="section">
-          <div class="row">
-            <label>用户名</label>
-            <span class="small">展示用</span>
-          </div>
-          <input class="file" id="usernameInput" type="text" value="yeohzf" />
-
-          <div class="row">
-            <label>Bio（简介）</label>
-            <span class="small">可写中文/英文</span>
-          </div>
-          <textarea class="file" id="bioInput" rows="4" style="resize:vertical">这是一个概念主页：如果 Instagram 个人主页支持 Cover Banner、Live Theme 动态背景、以及主题模板，会是什么感觉？</textarea>
-
-          <div class="row">
-            <label>截图模式</label>
-            <button class="pill" id="shotBtn"><span class="dot"></span> Toggle</button>
-          </div>
-        </div>
-
-        <div class="section">
-          <div class="hint" style="margin:0">
-            ✅ 做完可以直接发：Threads / LinkedIn / 发给朋友看。<br/>
-            你要的话我还能帮你加：<b>Premium Theme 商店</b>、<b>Reels 滑动</b>、<b>Cover Video</b>。
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
 <script>
   const $ = (s)=>document.querySelector(s);
   const $$ = (s)=>Array.from(document.querySelectorAll(s));
 
+  // ====== Elements ======
   const bg = $("#bg");
   const cover = $("#cover");
   const themeName = $("#themeName");
   const bgModeText = $("#bgModeText");
+  const mainCard = $("#mainCard");
+  const gallery = $("#gallery");
 
+  // Buttons
+  const btnLike = $("#btnLike");
+  const btnShare = $("#btnShare");
+  const btnFollow = $("#btnFollow");
+  const btnMessage = $("#btnMessage");
+  const btnTheme = $("#btnTheme");
+  const toggleShotBtn = $("#toggleShot");
+  const shotBtn = $("#shotBtn");
+
+  // Inputs
+  const blurInput = $("#blur");
+  const speedInput = $("#speed");
+  const coverFile = $("#coverFile");
+  const avatarFile = $("#avatarFile");
+  const bgFile = $("#bgFile");
+  const usernameInput = $("#usernameInput");
+  const bioInput = $("#bioInput");
+
+  // Text fields
+  const usernameText = $("#username");
+  const bioText = $("#bio");
+  const blurText = $("#blurText");
+  const speedText = $("#speedText");
+
+  // ====== State ======
   const state = {
     bgMode: "live",
     theme: "cream",
@@ -697,7 +42,10 @@
     speed: 12,
     coverUrl: null,
     avatarUrl: null,
-    bgUrl: null
+    bgUrl: null,
+    liked: false,
+    following: false,
+    activeTab: "posts"
   };
 
   const themes = {
@@ -727,6 +75,99 @@
     }
   };
 
+  // ====== Tiny UI Helpers (Toast / Modal) ======
+  function toast(msg){
+    let t = document.getElementById("toast");
+    if(!t){
+      t = document.createElement("div");
+      t.id = "toast";
+      t.style.cssText = `
+        position:fixed; left:50%; bottom:22px; transform:translateX(-50%);
+        background:rgba(0,0,0,.55); color:rgba(255,255,255,.92);
+        border:1px solid rgba(255,255,255,.18);
+        padding:10px 14px; border-radius:14px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 18px 50px rgba(0,0,0,.35);
+        font-size: 13px; z-index: 9999;
+        opacity:0; pointer-events:none; transition: opacity .18s ease, transform .18s ease;
+      `;
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = "1";
+    t.style.transform = "translateX(-50%) translateY(0)";
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>{
+      t.style.opacity = "0";
+      t.style.transform = "translateX(-50%) translateY(6px)";
+    }, 1400);
+  }
+
+  function modal(title, content){
+    let m = document.getElementById("modal");
+    if(!m){
+      m = document.createElement("div");
+      m.id = "modal";
+      m.innerHTML = `
+        <div class="m-backdrop"></div>
+        <div class="m-card">
+          <div class="m-head">
+            <div class="m-title"></div>
+            <button class="m-close">✕</button>
+          </div>
+          <div class="m-body"></div>
+          <div class="m-foot">
+            <button class="m-ok">OK</button>
+          </div>
+        </div>
+      `;
+      m.style.cssText = `position:fixed; inset:0; z-index:9998; display:none;`;
+      const style = document.createElement("style");
+      style.textContent = `
+        #modal .m-backdrop{position:absolute; inset:0; background:rgba(0,0,0,.35); backdrop-filter: blur(8px);}
+        #modal .m-card{
+          position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+          width:min(420px, calc(100vw - 28px));
+          border-radius: 20px;
+          background: rgba(255,255,255,.08);
+          border:1px solid rgba(255,255,255,.16);
+          box-shadow: 0 18px 60px rgba(0,0,0,.45);
+          color: rgba(255,255,255,.92);
+          overflow:hidden;
+        }
+        #modal .m-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; background:rgba(0,0,0,.16); border-bottom:1px solid rgba(255,255,255,.10);}
+        #modal .m-title{font-weight:750; font-size:14px;}
+        #modal .m-close{
+          width:34px;height:34px;border-radius:12px;
+          background:rgba(0,0,0,.20);
+          border:1px solid rgba(255,255,255,.14);
+          color:rgba(255,255,255,.92);
+          cursor:pointer;
+        }
+        #modal .m-body{padding:14px; font-size:13px; line-height:1.45; color:rgba(255,255,255,.86);}
+        #modal .m-foot{padding:12px 14px; display:flex; justify-content:flex-end; gap:10px; border-top:1px solid rgba(255,255,255,.10);}
+        #modal .m-ok{
+          padding:10px 12px; border-radius:14px; cursor:pointer;
+          background:rgba(255,255,255,.10);
+          border:1px solid rgba(255,255,255,.14);
+          color:rgba(255,255,255,.92);
+          font-weight:650;
+        }
+      `;
+      document.head.appendChild(style);
+      document.body.appendChild(m);
+
+      const close = ()=> m.style.display="none";
+      m.querySelector(".m-backdrop").addEventListener("click", close);
+      m.querySelector(".m-close").addEventListener("click", close);
+      m.querySelector(".m-ok").addEventListener("click", close);
+    }
+    m.querySelector(".m-title").textContent = title;
+    m.querySelector(".m-body").innerHTML = content;
+    m.style.display = "block";
+  }
+
+  // ====== Apply Functions ======
   function applyTheme(key){
     state.theme = key;
     const t = themes[key];
@@ -739,48 +180,39 @@
     r.setProperty("--g3", t.g3);
     r.setProperty("--bg", t.bg);
     themeName.textContent = t.name;
-
-    // keep cover legible (optional tweaks)
+    toast(`Theme: ${t.name}`);
   }
 
   function applyBgMode(mode){
     state.bgMode = mode;
     bg.classList.remove("live","photo");
+    bg.style.background = "";
     if(mode === "live"){
       bg.classList.add("live");
-      bg.style.background = "";
       bgModeText.textContent = "Live Theme";
+      toast("Background: Live Theme");
     } else if(mode === "photo"){
       bg.classList.add("photo");
       bgModeText.textContent = "Photo BG";
       if(state.bgUrl){
         document.documentElement.style.setProperty("--bgPhoto", `url('${state.bgUrl}')`);
       } else {
-        document.documentElement.style.setProperty("--bgPhoto", `radial-gradient(60% 60% at 30% 20%, rgba(255,255,255,.08), rgba(0,0,0,.45))`);
+        document.documentElement.style.setProperty("--bgPhoto",
+          `radial-gradient(60% 60% at 30% 20%, rgba(255,255,255,.08), rgba(0,0,0,.45))`
+        );
       }
+      toast("Background: Photo");
     } else {
-      // solid
       bgModeText.textContent = "Solid";
       bg.style.background = "radial-gradient(60% 60% at 30% 20%, rgba(255,255,255,.10), transparent 60%), radial-gradient(70% 70% at 70% 80%, rgba(255,255,255,.08), transparent 65%)";
+      toast("Background: Solid");
     }
   }
 
   function applyBlur(v){
-    state.blur = v;
+    state.blur = Number(v);
     document.documentElement.style.setProperty("--blur", v+"px");
-    $("#blurText").textContent = v;
-  }
-
-  function applySpeed(v){
-    state.speed = v;
-    $("#speedText").textContent = v+"s";
-    // update keyframes duration by injecting style on :before
-    bg.style.setProperty("--flowDur", v+"s");
-    // quick hack: change animation duration directly
-    const before = bg;
-    // we can update by setting inline style on pseudo? can't directly.
-    // Instead: toggle a css variable used in animation via style sheet injection:
-    setFlowDuration(v);
+    blurText.textContent = v;
   }
 
   let dynStyle = null;
@@ -792,10 +224,17 @@
     dynStyle.textContent = `.bg.live::before{animation-duration:${v}s !important;}`;
   }
 
+  function applySpeed(v){
+    state.speed = Number(v);
+    speedText.textContent = v+"s";
+    setFlowDuration(v);
+  }
+
   function setCover(url){
     state.coverUrl = url;
     cover.classList.add("hasImg");
     cover.style.setProperty("--coverImg", `url('${url}')`);
+    toast("Cover updated ✅");
   }
 
   function setAvatar(url){
@@ -803,12 +242,14 @@
     const img = $("#avatarImg");
     img.src = url;
     img.style.display = "block";
+    toast("Avatar updated ✅");
   }
 
   function setBgPhoto(url){
     state.bgUrl = url;
     document.documentElement.style.setProperty("--bgPhoto", `url('${url}')`);
     if(state.bgMode === "photo") applyBgMode("photo");
+    toast("Background photo updated ✅");
   }
 
   function readFile(input, cb){
@@ -819,7 +260,99 @@
     reader.readAsDataURL(f);
   }
 
-  // ===== events =====
+  // ====== Tabs + Gallery Mock ======
+  function renderGallery(tab){
+    // 让每个 tab 看起来“真的有变”
+    const map = {
+      posts: 9,
+      reels: 6,
+      tagged: 12
+    };
+    const n = map[tab] ?? 9;
+
+    gallery.innerHTML = "";
+    for(let i=0;i<n;i++){
+      const d = document.createElement("div");
+      d.className = "tile";
+      d.title = `Concept ${tab} item #${i+1}`;
+      d.addEventListener("click", ()=>{
+        toast(`Open ${tab} #${i+1} (concept)`);
+      });
+      gallery.appendChild(d);
+    }
+  }
+
+  function setActiveTab(tab){
+    state.activeTab = tab;
+    $$(".tab").forEach(x=>x.classList.toggle("active", x.dataset.tab === tab));
+    renderGallery(tab);
+    toast(`Tab: ${tab}`);
+  }
+
+  // ====== Screenshot Mode ======
+  function toggleShot(){
+    document.body.classList.toggle("sshot");
+    toast(document.body.classList.contains("sshot") ? "Screenshot Mode ON" : "Screenshot Mode OFF");
+  }
+
+  // ====== Button Behaviors ======
+  function pulse(el){
+    el.style.transform = "scale(0.96)";
+    setTimeout(()=>el.style.transform="", 120);
+  }
+
+  btnLike.addEventListener("click", ()=>{
+    state.liked = !state.liked;
+    pulse(btnLike);
+    toast(state.liked ? "Liked ❤️ (concept)" : "Unliked 🤍 (concept)");
+  });
+
+  btnShare.addEventListener("click", ()=>{
+    pulse(btnShare);
+    modal("Share Profile (Concept)", `
+      这只是概念演示：<br/>
+      • 分享“带 Cover + Theme”的主页链接<br/>
+      • 或生成截图卡片发 Threads<br/><br/>
+      小技巧：开启 <b>Screenshot Mode</b> 再截图更干净。
+    `);
+  });
+
+  btnFollow.addEventListener("click", ()=>{
+    state.following = !state.following;
+    btnFollow.textContent = state.following ? "Following" : "Follow";
+    toast(state.following ? "Following ✅ (concept)" : "Unfollowed (concept)");
+  });
+
+  btnMessage.addEventListener("click", ()=>{
+    modal("Message (Concept)", `
+      这里可以做成：<br/>
+      • 快速消息模板<br/>
+      • 置顶欢迎语<br/>
+      • 或进入 DM 预览（概念）<br/><br/>
+      目前仅做交互演示 ✅
+    `);
+  });
+
+  btnTheme.addEventListener("click", ()=>{
+    $("#panel").scrollIntoView({behavior:"smooth", block:"start"});
+    toast("Scroll to Themes ↓");
+  });
+
+  toggleShotBtn.addEventListener("click", toggleShot);
+  shotBtn.addEventListener("click", toggleShot);
+
+  // Keyboard shortcut
+  window.addEventListener("keydown",(e)=>{
+    if(e.key.toLowerCase()==="s") toggleShot();
+  });
+
+  // Parallax
+  window.addEventListener("scroll", ()=>{
+    const y = Math.min(22, Math.max(-10, window.scrollY * 0.03));
+    mainCard.style.setProperty("--parY", (-y)+"px");
+  }, {passive:true});
+
+  // ====== Chips ======
   $$("#themes .chip").forEach(ch=>{
     ch.addEventListener("click", ()=>{
       $$("#themes .chip").forEach(x=>x.classList.remove("active"));
@@ -836,62 +369,32 @@
     });
   });
 
-  $("#blur").addEventListener("input", (e)=>applyBlur(e.target.value));
-  $("#speed").addEventListener("input", (e)=>applySpeed(e.target.value));
+  // ====== Inputs ======
+  blurInput.addEventListener("input", (e)=>applyBlur(e.target.value));
+  speedInput.addEventListener("input", (e)=>applySpeed(e.target.value));
 
-  $("#coverFile").addEventListener("change", (e)=>readFile(e.target, setCover));
-  $("#avatarFile").addEventListener("change", (e)=>readFile(e.target, setAvatar));
-  $("#bgFile").addEventListener("change", (e)=>readFile(e.target, setBgPhoto));
+  coverFile.addEventListener("change", (e)=>readFile(e.target, setCover));
+  avatarFile.addEventListener("change", (e)=>readFile(e.target, setAvatar));
+  bgFile.addEventListener("change", (e)=>readFile(e.target, setBgPhoto));
 
-  $("#usernameInput").addEventListener("input", (e)=> $("#username").textContent = e.target.value || "username");
-  $("#bioInput").addEventListener("input", (e)=> $("#bio").innerHTML = (e.target.value || "").replace(/\n/g,"<br/>"));
+  usernameInput.addEventListener("input", (e)=> {
+    usernameText.textContent = e.target.value || "username";
+  });
+  bioInput.addEventListener("input", (e)=> {
+    bioText.innerHTML = (e.target.value || "").replace(/\n/g,"<br/>");
+  });
 
-  // tabs mock
+  // Tabs click
   $$(".tab").forEach(t=>{
     t.addEventListener("click", ()=>{
-      $$(".tab").forEach(x=>x.classList.remove("active"));
-      t.classList.add("active");
+      setActiveTab(t.dataset.tab);
     });
   });
 
-  // screenshot mode
-  function toggleShot(){
-    document.body.classList.toggle("sshot");
-  }
-  $("#toggleShot").addEventListener("click", toggleShot);
-  $("#shotBtn").addEventListener("click", toggleShot);
-
-  // keyboard shortcut
-  window.addEventListener("keydown",(e)=>{
-    if(e.key.toLowerCase()==="s") toggleShot();
-  });
-
-  // parallax
-  const mainCard = $("#mainCard");
-  window.addEventListener("scroll", ()=>{
-    const y = Math.min(22, Math.max(-10, window.scrollY * 0.03));
-    mainCard.style.setProperty("--parY", (-y)+"px");
-  }, {passive:true});
-
-  // tiny interactions
-  $("#btnLike").addEventListener("click", ()=>{
-    $("#btnLike").style.transform = "scale(0.96)";
-    setTimeout(()=>$("#btnLike").style.transform="", 120);
-  });
-
-  $("#btnShare").addEventListener("click", ()=>{
-    alert("Concept: Share Profile with Cover + Theme ✨");
-  });
-
-  $("#btnTheme").addEventListener("click", ()=>{
-    document.getElementById("panel").scrollIntoView({behavior:"smooth", block:"start"});
-  });
-
-  // init
+  // ====== Init ======
   applyTheme("cream");
   applyBgMode("live");
   applyBlur(18);
   applySpeed(12);
+  setActiveTab("posts");
 </script>
-</body>
-</html>
